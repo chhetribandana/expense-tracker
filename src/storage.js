@@ -1,39 +1,69 @@
 // Everything is saved in the browser's localStorage, on this device only.
 const KEY = 'expense-tracker:v1';
 
-export const CATEGORIES = [
-  'Food',
-  'Transport',
-  'Housing',
-  'Bills & Utilities',
-  'Shopping',
-  'Health',
-  'Entertainment',
-  'Other',
-];
-
-// Each category keeps the same color everywhere (slot n -> CSS var --cat-n).
-export const categoryColor = (c) => {
-  const i = CATEGORIES.indexOf(c);
-  return `var(--cat-${i === -1 ? CATEGORIES.length : i + 1})`;
-};
+// Number of category colours in the palette (CSS vars --cat-1 ... --cat-8).
+export const COLOR_SLOTS = 8;
+export const slotColor = (slot) => `var(--cat-${slot})`;
 
 export const CURRENCIES = ['USD', 'INR', 'EUR', 'GBP', 'NPR', 'AUD', 'CAD', 'JPY'];
+export const THEMES = ['system', 'light', 'dark'];
 
-const DEFAULT_STATE = { expenses: [], budget: 0, currency: 'USD' };
+const slug = (s) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+const DEFAULTS = [
+  ['Food', ['Groceries', 'Restaurants', 'Coffee & snacks', 'Delivery']],
+  ['Transport', ['Fuel', 'Public transport', 'Taxi & rideshare', 'Parking', 'Car maintenance']],
+  ['Housing', ['Rent', 'Repairs', 'Furniture']],
+  ['Bills & Utilities', ['Electricity', 'Water', 'Internet', 'Phone', 'Subscriptions']],
+  ['Shopping', ['Clothes', 'Electronics', 'Household', 'Gifts']],
+  ['Health', ['Doctor', 'Medicine', 'Fitness', 'Insurance']],
+  ['Entertainment', ['Movies', 'Events', 'Games', 'Travel']],
+  ['Other', ['Education', 'Charity', 'Miscellaneous']],
+];
+
+export function defaultCategories() {
+  return DEFAULTS.map(([name, subs], i) => ({
+    id: slug(name),
+    name,
+    color: i + 1,
+    subs: subs.map((s) => ({ id: `${slug(name)}-${slug(s)}`, name: s })),
+  }));
+}
+
+const DEFAULT_STATE = () => ({
+  profileName: '',
+  expenses: [],
+  budget: 0,
+  currency: 'USD',
+  theme: 'system',
+  categories: defaultCategories(),
+});
 
 export function loadState() {
+  const base = DEFAULT_STATE();
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return { ...DEFAULT_STATE };
-    const parsed = JSON.parse(raw);
+    if (!raw) return base;
+    const p = JSON.parse(raw);
+    const categories = Array.isArray(p.categories) && p.categories.length ? p.categories : base.categories;
+    const byName = new Map(categories.map((c) => [c.name.toLowerCase(), c.id]));
+    const fallback = categories.find((c) => c.id === 'other')?.id ?? categories[categories.length - 1].id;
+    const expenses = (Array.isArray(p.expenses) ? p.expenses : []).map((e) => {
+      // Version 1 stored the category name; version 2 stores ids.
+      if (e.categoryId) return e;
+      const { category, ...rest } = e;
+      return { ...rest, categoryId: byName.get(String(category ?? '').toLowerCase()) ?? fallback, subId: null };
+    });
     return {
-      expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-      budget: Number(parsed.budget) || 0,
-      currency: CURRENCIES.includes(parsed.currency) ? parsed.currency : 'USD',
+      profileName: typeof p.profileName === 'string' ? p.profileName : '',
+      expenses,
+      budget: Number(p.budget) || 0,
+      currency: CURRENCIES.includes(p.currency) ? p.currency : 'USD',
+      theme: THEMES.includes(p.theme) ? p.theme : 'system',
+      categories,
     };
   } catch {
-    return { ...DEFAULT_STATE };
+    return base;
   }
 }
 
@@ -74,10 +104,14 @@ export function monthLabel(key, style = 'long') {
   });
 }
 
-export function toCSV(expenses) {
+// names(e) -> { category, sub }
+export function toCSV(expenses, names) {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['Date', 'Category', 'Description', 'Amount']];
-  for (const e of expenses) rows.push([e.date, e.category, e.note, e.amount]);
+  const rows = [['Date', 'Category', 'Subcategory', 'Description', 'Amount']];
+  for (const e of expenses) {
+    const n = names(e);
+    rows.push([e.date, n.category, n.sub, e.note, e.amount]);
+  }
   return rows.map((r) => r.map(esc).join(',')).join('\n');
 }
 

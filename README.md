@@ -4,14 +4,15 @@ A simple, fast expense tracker website built with React and Vite. Your data stay
 
 ## Features
 
-- Add, edit and delete expenses (amount, category, date, description)
+- Add, edit and delete expenses (amount, category, subcategory, date, description)
+- Profile page: your name, currency, budget, light/dark/system theme, and an editor to rename, recolour, add or delete categories and subcategories
 - Browse month by month
 - Summary: total spent, change vs last month, top category
 - Optional monthly budget with a progress bar and over-budget warning
-- Spending by category and a 6-month trend chart (click a month to open it)
-- Search and filter by category
+- Spending by category, with a subcategory breakdown on click, and a 6-month trend chart (click a month to open it)
+- Search and filter by category and subcategory
 - Download or copy the shown expenses as CSV
-- Currency picker, light and dark mode, works on phones
+- Works on phones
 
 ## Run it locally
 

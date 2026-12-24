@@ -1,23 +1,48 @@
 import { useEffect, useRef, useState } from 'react';
-import { categoryColor } from '../storage.js';
+import { slotColor } from '../storage.js';
 
-// Spending by category for the selected month: one series, horizontal bars,
-// direct value labels, sorted largest first.
+// Spending by category for the selected month: one bar per category, sorted
+// largest first, with direct value labels. Click a row to see its subcategories.
 export function CategoryBars({ data, fmt }) {
-  const max = Math.max(...data.map((d) => d.total), 0);
-  if (max === 0) return <p className="empty">No spending this month yet.</p>;
-  const total = data.reduce((s, d) => s + d.total, 0);
+  const [open, setOpen] = useState(null);
+  const shown = data.filter((d) => d.total > 0);
+  if (!shown.length) return <p className="empty">No spending this month yet.</p>;
+  const max = shown[0].total;
+  const total = shown.reduce((s, d) => s + d.total, 0);
   return (
     <ul className="barlist">
-      {data.filter((d) => d.total > 0).map((d) => (
-        <li key={d.category} title={`${d.category}: ${fmt(d.total)} (${Math.round((d.total / total) * 100)}%)`}>
-          <span className="barlist-label"><span className="dot" style={{ background: categoryColor(d.category) }} />{d.category}</span>
-          <span className="barlist-track">
-            <span className="barlist-bar" style={{ width: `${(d.total / max) * 100}%`, background: categoryColor(d.category) }} />
-          </span>
-          <span className="barlist-value">{fmt(d.total)}</span>
-        </li>
-      ))}
+      {shown.map((d) => {
+        const isOpen = open === d.id;
+        const subs = d.subs.filter((x) => x.total > 0);
+        return (
+          <li key={d.id}>
+            <button className="barlist-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : d.id)}
+              title={`${d.name}: ${fmt(d.total)} (${Math.round((d.total / total) * 100)}%)`}>
+              <span className="barlist-label">
+                <span className="caret" aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                <span className="dot" style={{ background: slotColor(d.color) }} />{d.name}
+              </span>
+              <span className="barlist-track">
+                <span className="barlist-bar" style={{ width: `${(d.total / max) * 100}%`, background: slotColor(d.color) }} />
+              </span>
+              <span className="barlist-value">{fmt(d.total)}</span>
+            </button>
+            {isOpen && (
+              <ul className="barlist sub">
+                {subs.map((x) => (
+                  <li key={x.id} className="barlist-row static" title={`${x.name}: ${fmt(x.total)}`}>
+                    <span className="barlist-label">{x.name}</span>
+                    <span className="barlist-track">
+                      <span className="barlist-bar soft" style={{ width: `${(x.total / max) * 100}%`, '--c': slotColor(d.color) }} />
+                    </span>
+                    <span className="barlist-value">{fmt(x.total)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
