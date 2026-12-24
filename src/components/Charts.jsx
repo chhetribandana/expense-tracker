@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { categoryColor } from '../storage.js';
 
 // Spending by category for the selected month: one series, horizontal bars,
 // direct value labels, sorted largest first.
@@ -10,9 +11,9 @@ export function CategoryBars({ data, fmt }) {
     <ul className="barlist">
       {data.filter((d) => d.total > 0).map((d) => (
         <li key={d.category} title={`${d.category}: ${fmt(d.total)} (${Math.round((d.total / total) * 100)}%)`}>
-          <span className="barlist-label">{d.category}</span>
+          <span className="barlist-label"><span className="dot" style={{ background: categoryColor(d.category) }} />{d.category}</span>
           <span className="barlist-track">
-            <span className="barlist-bar" style={{ width: `${(d.total / max) * 100}%` }} />
+            <span className="barlist-bar" style={{ width: `${(d.total / max) * 100}%`, background: categoryColor(d.category) }} />
           </span>
           <span className="barlist-value">{fmt(d.total)}</span>
         </li>

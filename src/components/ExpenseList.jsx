@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { categoryColor } from '../storage.js';
 
 export default function ExpenseList({ expenses, fmt, onEdit, onDelete }) {
   // Delete asks for a second click in the row instead of a browser pop-up.
@@ -26,9 +27,9 @@ export default function ExpenseList({ expenses, fmt, onEdit, onDelete }) {
               </td>
               <td>
                 {e.note || <span className="muted">—</span>}
-                <span className="tag mobile-only">{e.category}</span>
+                <span className="tag mobile-only" style={{ '--c': categoryColor(e.category) }}>{e.category}</span>
               </td>
-              <td className="hide-mobile"><span className="tag">{e.category}</span></td>
+              <td className="hide-mobile"><span className="tag" style={{ '--c': categoryColor(e.category) }}>{e.category}</span></td>
               <td className="num">{fmt(e.amount)}</td>
               <td className="actions">
                 {confirming === e.id ? (

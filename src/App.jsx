@@ -103,7 +103,9 @@ export default function App() {
   const isCurrentMonth = month === monthKey(todayISO());
 
   return (
-    <div className="app">
+    <>
+    <div className="band">
+    <div className="band-inner">
       <header className="topbar">
         <h1>Expense Tracker</h1>
         <div className="row">
@@ -128,9 +130,12 @@ export default function App() {
           <button className="link" onClick={() => setMonth(monthKey(todayISO()))}>This month</button>
         )}
       </nav>
+    </div>
+    </div>
+    <div className="app">
 
       <section className="tiles">
-        <div className="card tile">
+        <div className="card tile t-blue">
           <span className="tile-label">Spent this month</span>
           <span className="tile-value">{fmt(monthTotal)}</span>
           <span className="tile-sub">
@@ -138,7 +143,7 @@ export default function App() {
               : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change).toFixed(0)}% vs last month`}
           </span>
         </div>
-        <div className="card tile">
+        <div className="card tile t-aqua">
           <span className="tile-label">Budget</span>
           {budgetDraft !== null ? (
             <form className="budget-form" onSubmit={saveBudget}>
@@ -170,7 +175,7 @@ export default function App() {
             </>
           )}
         </div>
-        <div className="card tile">
+        <div className="card tile t-orange">
           <span className="tile-label">Top category</span>
           <span className="tile-value">{top ? top.category : '—'}</span>
           <span className="tile-sub">
@@ -219,5 +224,6 @@ export default function App() {
 
       <footer className="footer">Your data is saved in this browser only. Download or copy the CSV to keep a backup.</footer>
     </div>
+    </>
   );
 }

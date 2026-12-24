@@ -12,6 +12,12 @@ export const CATEGORIES = [
   'Other',
 ];
 
+// Each category keeps the same color everywhere (slot n -> CSS var --cat-n).
+export const categoryColor = (c) => {
+  const i = CATEGORIES.indexOf(c);
+  return `var(--cat-${i === -1 ? CATEGORIES.length : i + 1})`;
+};
+
 export const CURRENCIES = ['USD', 'INR', 'EUR', 'GBP', 'NPR', 'AUD', 'CAD', 'JPY'];
 
 const DEFAULT_STATE = { expenses: [], budget: 0, currency: 'USD' };

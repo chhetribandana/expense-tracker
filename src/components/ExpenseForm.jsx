@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CATEGORIES, todayISO } from '../storage.js';
+import { CATEGORIES, categoryColor, todayISO } from '../storage.js';
 
 const empty = () => ({ amount: '', category: CATEGORIES[0], date: todayISO(), note: '' });
 
@@ -31,12 +31,16 @@ export default function ExpenseForm({ editing, onSave, onCancel }) {
         <input type="number" inputMode="decimal" step="0.01" min="0" placeholder="0.00"
           value={form.amount} onChange={set('amount')} autoFocus={!!editing} />
       </label>
-      <label>
-        Category
-        <select value={form.category} onChange={set('category')}>
-          {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-        </select>
-      </label>
+      <fieldset className="chips">
+        <legend>Category</legend>
+        {CATEGORIES.map((c) => (
+          <label key={c} className="chip" style={{ '--c': categoryColor(c) }}>
+            <input type="radio" name="category" value={c}
+              checked={form.category === c} onChange={set('category')} />
+            <span>{c}</span>
+          </label>
+        ))}
+      </fieldset>
       <label>
         Date
         <input type="date" value={form.date} onChange={set('date')} />
