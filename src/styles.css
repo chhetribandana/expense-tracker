@@ -139,3 +139,10 @@ table.expenses { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
   .barlist-value { min-width: 0; }
   .topbar { justify-content: space-between; }
 }
+
+.budget-form { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  background: var(--text-primary); color: var(--surface-1);
+  padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; z-index: 10;
+}

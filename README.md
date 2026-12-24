@@ -10,7 +10,7 @@ A simple, fast expense tracker website built with React and Vite. Your data stay
 - Optional monthly budget with a progress bar and over-budget warning
 - Spending by category and a 6-month trend chart (click a month to open it)
 - Search and filter by category
-- Export the shown expenses to CSV
+- Download or copy the shown expenses as CSV
 - Currency picker, light and dark mode, works on phones
 
 ## Run it locally
@@ -38,4 +38,4 @@ The site will be at `https://<your-username>.github.io/expense-tracker/`.
 
 ## Note on data
 
-Expenses are saved only in the browser you use. Clearing site data or switching browsers/devices starts fresh, so export to CSV if you want a copy.
+Expenses are saved only in the browser you use. Clearing site data or switching browsers/devices starts fresh, so download or copy the CSV if you want a backup.

@@ -1,4 +1,8 @@
+import { useState } from 'react';
+
 export default function ExpenseList({ expenses, fmt, onEdit, onDelete }) {
+  // Delete asks for a second click in the row instead of a browser pop-up.
+  const [confirming, setConfirming] = useState(null);
   if (expenses.length === 0) {
     return <p className="empty">No expenses match. Add one with the form.</p>;
   }
@@ -27,8 +31,17 @@ export default function ExpenseList({ expenses, fmt, onEdit, onDelete }) {
               <td className="hide-mobile"><span className="tag">{e.category}</span></td>
               <td className="num">{fmt(e.amount)}</td>
               <td className="actions">
-                <button className="link" onClick={() => onEdit(e)} aria-label={`Edit ${e.note || e.category}`}>Edit</button>
-                <button className="link danger" onClick={() => onDelete(e)} aria-label={`Delete ${e.note || e.category}`}>Delete</button>
+                {confirming === e.id ? (
+                  <>
+                    <button className="link danger" onClick={() => { onDelete(e); setConfirming(null); }}>Confirm delete</button>
+                    <button className="link" onClick={() => setConfirming(null)}>Keep</button>
+                  </>
+                ) : (
+                  <>
+                    <button className="link" onClick={() => onEdit(e)} aria-label={`Edit ${e.note || e.category}`}>Edit</button>
+                    <button className="link danger" onClick={() => setConfirming(e.id)} aria-label={`Delete ${e.note || e.category}`}>Delete</button>
+                  </>
+                )}
               </td>
             </tr>
           ))}

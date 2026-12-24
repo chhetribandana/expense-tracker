@@ -13,6 +13,8 @@ export default function App() {
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null);
+  const [budgetDraft, setBudgetDraft] = useState(null); // string while the budget editor is open
+  const [notice, setNotice] = useState('');
 
   useEffect(() => saveState(state), [state]);
 
@@ -68,16 +70,31 @@ export default function App() {
   }
 
   function deleteExpense(e) {
-    if (!confirm(`Delete ${e.note || e.category} (${fmt(e.amount)})?`)) return;
     setState((s) => ({ ...s, expenses: s.expenses.filter((x) => x.id !== e.id) }));
     if (editing?.id === e.id) setEditing(null);
   }
 
-  function editBudget() {
-    const input = prompt('Monthly budget (leave empty or 0 for none):', budget || '');
-    if (input === null) return;
-    const value = parseFloat(input);
+  const editBudget = () => setBudgetDraft(budget ? String(budget) : '');
+
+  function saveBudget(e) {
+    e.preventDefault();
+    const value = parseFloat(budgetDraft);
     setState((s) => ({ ...s, budget: Number.isFinite(value) && value > 0 ? value : 0 }));
+    setBudgetDraft(null);
+  }
+
+  function flash(text) {
+    setNotice(text);
+    setTimeout(() => setNotice(''), 2500);
+  }
+
+  async function copyCSV() {
+    try {
+      await navigator.clipboard.writeText(toCSV(visible));
+      flash('CSV copied. Paste it into a spreadsheet.');
+    } catch {
+      flash('Copying is blocked here. Use Download CSV instead.');
+    }
   }
 
   const change = prevTotal > 0 ? ((monthTotal - prevTotal) / prevTotal) * 100 : null;
@@ -97,8 +114,9 @@ export default function App() {
             </select>
           </label>
           <button onClick={() => download(`expenses-${month}.csv`, toCSV(visible))} disabled={!visible.length}>
-            Export CSV
+            Download CSV
           </button>
+          <button onClick={copyCSV} disabled={!visible.length}>Copy CSV</button>
         </div>
       </header>
 
@@ -122,7 +140,17 @@ export default function App() {
         </div>
         <div className="card tile">
           <span className="tile-label">Budget</span>
-          {budget > 0 ? (
+          {budgetDraft !== null ? (
+            <form className="budget-form" onSubmit={saveBudget}>
+              <input type="number" inputMode="decimal" min="0" step="0.01" autoFocus
+                aria-label="Monthly budget" placeholder="Monthly budget (0 for none)"
+                value={budgetDraft} onChange={(e) => setBudgetDraft(e.target.value)} />
+              <div className="row">
+                <button type="submit" className="primary">Save</button>
+                <button type="button" onClick={() => setBudgetDraft(null)}>Cancel</button>
+              </div>
+            </form>
+          ) : budget > 0 ? (
             <>
               <span className="tile-value">{fmt(Math.max(budget - monthTotal, 0))} <small>left</small></span>
               <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100}
@@ -187,7 +215,9 @@ export default function App() {
         </main>
       </div>
 
-      <footer className="footer">Your data is saved in this browser only. Export to CSV to keep a copy.</footer>
+      {notice && <div className="toast" role="status">{notice}</div>}
+
+      <footer className="footer">Your data is saved in this browser only. Download or copy the CSV to keep a backup.</footer>
     </div>
   );
 }
